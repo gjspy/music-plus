@@ -14,11 +14,12 @@ jobs:
 
       - name: Ensure is prod manifest, not test
         run: |
+          mkdir -p output
           mv manifest_main.json extension/manifest.json -f
+          mv pwa-manifest.json output
       
       - name: Zip
         run: |
-          mkdir -p output
           cd extension
           zip -r ../output/release.xpi ./*
           cd ..
@@ -43,8 +44,6 @@ jobs:
             }
           }
           EOF
-
-          mv pwa-manifest output
 
           git config --global url."https://${{ secrets.GITHUB_TOKEN }}@github.com/".insteadOf "https://github.com/"
           git config --global user.name = "autobuild"
