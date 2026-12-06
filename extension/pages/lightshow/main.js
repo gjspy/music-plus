@@ -1,4 +1,4 @@
-import { EWUtils } from "../../utilsew.js";
+/*import { EWUtils } from "../../utilsew.js";
 console.log("hiii");
 
 let body = document.body;
@@ -200,4 +200,4 @@ browser.runtime.onMessage.addListener((request) => {
 	copy.lightShow = true;
 
 	browser.runtime.sendMessage(copy);
-});
+});*/

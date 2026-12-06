@@ -8,7 +8,7 @@ export class EWUtils {
 			},
 			username: "",
 			token: "",
-			cachedLastResponse: {},
+			clid: "",
 			lightApi: {
 				endpoint: "",
 				enabled: false,
@@ -65,7 +65,8 @@ export class EWUtils {
 	static SIDEBAR_API = this.API_ENDPOINT + "music/sidebar/";
 	static EDITOR_API = this.API_ENDPOINT + "music/edit/";
 	static USER_API = this.API_ENDPOINT + "music/user/";
-	static ARCHIVE_API = this.API_ENDPOINT + "archive/"
+	static ARCHIVE_API = this.API_ENDPOINT + "archive/";
+	static WT_API = this.API_ENDPOINT + "music/watchtime/";
 	static STORAGE_GET = "get";
 	static STORAGE_GETPOPULATED = "getpopulated";
 	static STORAGE_GETCOMPILED = "compile";

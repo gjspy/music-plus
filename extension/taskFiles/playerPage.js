@@ -1,5 +1,5 @@
 function NiceColours() {
-	const BKG_PARENTS = ["#player-bar-background.ytmusic-app-layout", "#player-bar-background.ytmusic-app-layout", "#mini-guide-background.ytmusic-app-layout","ytmusic-player-page"];
+	const BKG_PARENTS = ["#player-bar-background.ytmusic-app-layout", "#mini-guide-background.ytmusic-app-layout","ytmusic-player-page"];
 	const OP_TRANSITION_TIME = 4;
 	const FAST_OP_TRANSITION = 0.5;
 	let dataNow = {
@@ -18,7 +18,7 @@ function NiceColours() {
 			if (parent === "ytmusic-player-page") {
 				div.setAttribute("id", "c-player-page-bkg");
 
-				player = document.querySelector(parent);
+				const player = document.querySelector(parent);
 				player.insertBefore(div, player.firstElementChild);
 
 				made.push(div);
@@ -26,16 +26,13 @@ function NiceColours() {
 				continue;
 			};
 			
-			parent = document.querySelector(parent);
+			const parentElem = document.querySelector(parent);
 
-			parent.removeAttribute("aria-hidden");
-			parent.append(div);
+			parentElem.removeAttribute("aria-hidden");
+			parentElem.append(div);
 
 			made.push(div);
 		};
-
-		let playerBarTransitioner = document.querySelector(BKG_PARENTS[0]).firstElementChild;
-		ext.AddToClass(playerBarTransitioner, "player-bar-fader");
 
 		return made;
 	};
@@ -169,7 +166,6 @@ function NiceColours() {
 			_SetTransitionValue(OP_TRANSITION_TIME);
 
 			blocking_transitioning = false;
-			console.log("DONE");
 		};
 
 
@@ -182,7 +178,6 @@ function NiceColours() {
 
 
 		blocking_transitioning = true;
-		console.log("BLOCKINGTRANSITIONING");
 
 		_SetTransitionValue(FAST_OP_TRANSITION);
 		_Dim();
@@ -206,17 +201,17 @@ function NiceColours() {
 		if (blocking_transitioning === true) return;
 		
 		// source all the things we need, wait for..
-		if (!playerBar) {
+		if (!(playerBar && playerBar.parentElement)) {
 			playerBar = document.querySelector("ytmusic-player-bar");
 			if (!playerBar) return;
 		};
 
-		if (!slider) {
+		if (!(slider && slider.parentElement)) {
 			slider = playerBar.querySelector("#progress-bar");
 			if (!slider) return;
 		};
 
-		if (!root) {
+		if (!(root && root.parentElement)) {
 			root = document.querySelector(":root");
 			if (!root) return;
 
@@ -239,15 +234,6 @@ function NiceColours() {
 		let thisVId = videoDetails.videoId;
 
 		// set % played as property of slider
-		if (playingVId !== thisVId && !changingSong) {
-			slider.setAttribute("changing-song", "true");
-			changingSong = true;
-		
-		} else if (changingSong) {
-			slider.removeAttribute("changing-song");
-			changingSong = false;
-		};
-
 		slider.style.setProperty("--v", v);
 
 		let nextThumb = _GetNextThumb(playerBar); // in queue
@@ -259,9 +245,9 @@ function NiceColours() {
 		let paused = currentTime === lastT;
 		lastT = currentTime;
 
-		if (t === 1) {//TODO trycatch
+		if (t === 1) {
 			const nextResponse = polymerController.store.getState().playerPage.playerPageWatchNextResponse;
-			const pf = nextResponse.currentVideoEndpoint.watchEndpoint.playlistId;
+			const pf = nextResponse?.currentVideoEndpoint?.watchEndpoint?.playlistId;
 
 			const isAlbum = pf?.startsWith("OL");
 
@@ -326,12 +312,6 @@ function NiceColours() {
 	};
 
 
-	function _OnScroll() {
-		let scrollHeight = window.scrollY;
-
-		root.style.setProperty("--scrolled-height", `${scrollHeight}px`);
-	};
-
 	function _OnRequestedUpdate() {
 		_PublishPlayingThumbnail(dataNow.playingThumbnail);
 	};
@@ -342,13 +322,11 @@ function NiceColours() {
 	let dimmed = false;
 	let t = 0;
 	let lastT= 0;
-	let changingSong = false;
 
 	const INTERVAL = 500;
 
 	_CreatePlrBkgs();
 
-	document.addEventListener("scroll", _OnScroll);
 	ext.RegisterEWFunction({name: "update-lights", scope: this, resolve: _OnRequestedUpdate, once: false});
 
 	setInterval(_ColourFeaturesInterval, INTERVAL);

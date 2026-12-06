@@ -12,6 +12,7 @@ import { PlaylistEditMode } from "../extension/editModes/playlistEditMode";
 import { YTElemCreator } from "../extension/ytelemcreator";
 import { CustomEndpointService } from "../extension/taskFiles/customEndpointService";
 import { PlayerEditMode } from "../extension/editModes/playerEditMode";
+import { SongEditMode } from "../extension/editModes/songEditMode";
 
 declare const console: undefined;
 
@@ -37,6 +38,7 @@ declare global {
 	var albumEditMode: typeof AlbumEditMode;
 	var playlistEditMode: typeof PlaylistEditMode;
 	var playerEditMode: typeof PlayerEditMode;
+	var songEditMode: typeof SongEditMode;
 
 	var middlewareEditors: middlewareEditors;
 	var ytElemCreator: YTElemCreator;

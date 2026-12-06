@@ -32,13 +32,22 @@ export class CustomEndpointService {
 			//case "writeNotePopup": this.AddNote(); break;
 			//case "addTagPopup": this.AddTag(); break;
 			//case "createTagPopup": this.CreateTag(); break;
-			case "unlinkSeason": this.UnlinkSeason(); break;
+			case "unlinkSeason":
+				this.UnlinkSeason();
+				break;
+			case "editSongDropdown":
+				(new popupService("dropdown", {
+					buttons: (new songEditMode()).buttons,
+					originalClickEvent: this.originalClickEvent,
+					scope: this
+				})).Load();
 		};
 	};
 
 
-	constructor(endpoint) {
+	constructor(endpoint, originalClickEvent) {
 		this.endpoint = endpoint;
+		this.originalClickEvent = originalClickEvent;
 
 		this.run();
 	};

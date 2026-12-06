@@ -1,36 +1,5 @@
 export class GETEditors {
-	static WatchtimeStore(request, response) {
-		// final = video has ended, full play.
-
-		// pe = playbackEnding. 1 = autoplay, 0 (or omitted) = skip
-		let pe = Number(request.urlObj.searchParams.get("pe"));
-		// cmt = current media time
-		let cmt = Number(request.urlObj.searchParams.get("cmt"));
-		// len = total media length
-		let len = Number(request.urlObj.searchParams.get("len"));
-
-		let isFinal = request.urlObj.searchParams.get("final");
-		
-		// ALLOW IF CONFIRMED AUTOPLAY (NOT SKIP), OR PLAYED 80%+
-		let validWatch = (pe === 1) || (cmt >= (len * 0.8));
-		fconsole.log("WATCHTIME STATS", validWatch, "pe", pe === 1, "cmt", cmt >= (len * 0.8));
-		
-		if (!isFinal && cmt !== len) return; // "final" call not made for last item in playlist/album.
-
-		//if (!validWatch) return; want to cache when was skipped! don't return :)
-
-		ext.DispatchEventToEW({
-			func: "storage",
-			storageFunc: "add-watchtime",
-			data: [{
-				data: {
-					videoId: request.urlObj.searchParams.get("docid"),
-					playingFrom: request.urlObj.searchParams.get("list"),
-					completeWatch: validWatch
-				}
-			}]
-		});
-	};
+	
 
 	static endpointToTask = {
 		"/api/stats/watchtime": this.WatchtimeStore
@@ -318,6 +287,17 @@ export class SmallPOSTEditors {
 		return response; // was changed in-place.
 	};
 
+	static WatchtimeStore(request, response) {
+
+		ext.DispatchEventToEW({
+			func: "storage",
+			storageFunc: "add-watchtime",
+			data: {
+				data: Object.fromEntries(request.urlObj.searchParams.entries())
+			}
+		});
+	};
+
 
 	static endpointToTask = {
 //		"/youtubei/v1/playlist/create": this.PlaylistCreateCommand,
@@ -332,6 +312,8 @@ export class SmallPOSTEditors {
 
 		"/youtubei/v1/like/like": this.CacheLike,
 		"/youtubei/v1/like/removelike": this.CacheUnlike,
+
+		"/api/stats/watchtime": this.WatchtimeStore
 		
 	};
 };
@@ -740,10 +722,36 @@ export class MainPOSTEditors {
 	static _DeleteRemoveFromPlaylistButtonFromPPVR(videoRenderer) {
 		let buttons = ext.SafeDeepGet(videoRenderer, ext.Structures.menuItems);
 		if (!buttons) return;
+		// SHARES A LOT WITH "ModifyListItemRendererForAnyPage"
 
 		let i = -1;
 		for (let b of structuredClone(buttons)) {
 			i ++;
+
+			if (ext.SafeDeepGet(b, ext.Structures.menuNavigationEndpointText) === "Start mix") {
+				buttons.splice(i, 1);
+				i--;
+				continue;
+			};
+
+			const toggleText = ext.SafeDeepGet(b, ext.Structures.toggleMenuServiceEndpointDefaultText);
+			if (toggleText === "Save to library" || toggleText === "Pin to Listen again") {
+				buttons.splice(i, 1);
+				i--;
+				continue;
+			};
+
+			if (b.menuServiceItemRenderer?.serviceEndpoint?.getReportFormEndpoint) {
+				buttons.splice(i, 1);
+				i--;
+				continue;
+			};
+
+			if (b.menuNavigationItemRenderer?.navigationEndpoint?.shareEntityEndpoint) {
+				buttons.splice(i, 1);
+				i--;
+				continue;
+			};
 
 			let serviceAction = ext.SafeDeepGet(b, ext.Structures.serviceActionPlaylistEditEndpointFromMenuItem())?.action;
 			if (serviceAction === "ACTION_REMOVE_VIDEO" ) {
@@ -794,31 +802,39 @@ export class MainPOSTEditors {
 			const vrByIndex = {};
 			let backingPlaylistId;
 
+			let i = newList.minIndex;
 			for (const item of queueContents) {
 				const vr = ext.GetPPVR(item);
 				if (!vr) continue; // AUTOPLAY
 
-				const thisIndex = vr.navigationEndpoint?.watchEndpoint?.index; // ALWAYS ZERO-BASED, NUMBER.
+				const thisIndex = (areQueueDatas) ? i : vr.navigationEndpoint?.watchEndpoint?.index; // ALWAYS ZERO-BASED, NUMBER.
 
 				vrByIndex[thisIndex] = item; // NOT vr
 
 				if (!backingPlaylistId) backingPlaylistId = ext.SafeDeepGet(vr, ext.Structures.backingPlaylistIdFromVideoRenderer);
+				i++;
 			};
 
+			i = newList.minIndex - 1; // -1 cus increment before using
 			for (const newData of newList.listItems) {
+				i++;
+
 				if (!newData.id) continue; // PLACEHOLDERS OF {}
 				if ((newData.hidden || newData.skipped) && (videoIdToSelect !== newData.id) && (queueDataRequestIds.indexOf(newData.id) === -1)) continue;
 
-				let item = vrByIndex[newData.originalIndex - newList.minIndex];
+				let item = vrByIndex[(areQueueDatas) ? i : newData.originalIndex - newList.minIndex];
 				let vr;
 
 				if (item && !newData.changed) {
 					// MODIFY, not REPLACE BYLINE.
 					vr = ext.GetPPVR(item);
 
-					ext.EditListItem(vr, newData, buildingFromAlbum, newList)
+					ext.EditVideoRenderer(vr, newData, buildingFromAlbum, newList)
 
-				} else if (!isPlaylist) item = ext.BuildPlaylistPanelRendererFromData(newData, newList.albumData, newList.artistData, backingPlaylistId);
+				} else if (!isPlaylist) {
+					item = ext.BuildPlaylistPanelRendererFromData(newData, newList.albumData, newList.artistData, backingPlaylistId);
+					if (areQueueDatas) item = { content: item };
+				};
 
 				if (!vr) vr = ext.GetPPVR(item);
 				vr.cData = {
@@ -836,7 +852,8 @@ export class MainPOSTEditors {
 					currentData = newData;
 				};
 
-				newItemOrder.push((areQueueDatas) ? { content: item } : item);
+				newItemOrder.push(item); // item INCLUDES videoWrapper, also includes {content: vr} for queueDatas
+				
 			};
 
 
@@ -845,7 +862,7 @@ export class MainPOSTEditors {
 
 			for (const item of queueContents) {
 				const vr = ext.GetPPVR(item);
-				const id = vr.navigationEndpoint?.watchEndpoint?.videoId;
+				const id = vr?.navigationEndpoint?.watchEndpoint?.videoId;
 				if (!id) continue;
 
 				const newData = newDataToId[id];
@@ -857,7 +874,7 @@ export class MainPOSTEditors {
 
 				if (!newData) continue;
 
-				ext.EditListItem(vr, newData, buildingFromAlbum, newList);
+				ext.EditVideoRenderer(vr, newData, buildingFromAlbum, newList);
 			};
 
 			newItemOrder = queueContents;
@@ -959,7 +976,8 @@ export class MainPOSTEditors {
 			if (lir.musicResponsiveListItemRenderer) lir.musicResponsiveListItemRenderer.cData = thisCData;
 			else lir.cData = thisCData;
 
-			ext.ModifyListItemRendererForAnyPage(lir, newList.albumData, newList.artistData, "MUSIC_PAGE_TYPE_ALBUM", newData.displayIndex);
+			ext.ModifyListItemRendererForAnyPage(lir, true);
+			lir.musicResponsiveListItemRenderer.index.runs[0].text = String(newData.displayIndex);
 
 			newItemOrder.push(lir);
 			
@@ -1229,7 +1247,7 @@ export class MainPOSTEditors {
 				if (artistData?.privateCounterpart) lir.flexColumns[1].musicResponsiveListItemFlexColumnRenderer.text.runs[0].navigationEndpoint.browseEndpoint.browseId = artistData.privateCounterpart;
 			};
 
-			ext.ModifyListItemRendererForAnyPage(lir, undefined, undefined, "MUSIC_PAGE_TYPE_PLAYLIST");
+			ext.ModifyListItemRendererForAnyPage(lir, false);
 
 			let indexToAddNew = -1;
 			let removingServiceEndpoint;

@@ -140,19 +140,10 @@ export class EventDriven {
 
 	EditDropdownMenuItem(menuItem) {
 		const data = menuItem.controllerProxy.__data.data;
-
-		if (data.icon?.cIcon) {
-			const svg = ext.GetSVG(data.icon.cIcon);
-			const current = menuItem.querySelector("svg");
+		const customEndpoint = data?.serviceEndpoint?.customEndpoint;
 			
-			if (current) current.outerHTML = svg.outerHTML;
-			else menuItem.querySelector("yt-icon").append(svg);
-		};
-
-		const customEndpoint = data.serviceEndpoint?.customEndpoint;
-			
-		if (customEndpoint) menuItem.onclick = () => {
-			new customEndpointService(customEndpoint);
+		if (customEndpoint) menuItem.onclick = (e) => {
+			new customEndpointService(customEndpoint, e);
 		};
 	};
 

@@ -6,7 +6,7 @@
 	"description": "TEST BUILD: Provides additional features to the Youtube Music site.",
 
 	"icons": {
-		"96": "icons/testlogo.png"
+		"160": "icons/testlogo.png"
 	},
 
 	"content_scripts": [
@@ -49,7 +49,10 @@
 	"browser_specific_settings": {
 		"gecko": {
 			"id": "sitefixer@test",
-			"strict_min_version": "42.0"
+			"strict_min_version": "160.0",
+			"data_collection_permissions": {
+				"required": ["websiteContent", "websiteActivity"]
+			}
 		}
 	},
 

@@ -18,12 +18,13 @@ const MODULESCRIPTS = {
 	"baseEditMode": "editModes/_baseEditor.js",
 	"albumEditMode": "editModes/albumEditMode.js",
 	"playlistEditMode": "editModes/playlistEditMode.js",
-	"playerEditMode": "editModes/playerEditMode.js"
+	"playerEditMode": "editModes/playerEditMode.js",
+	"songEditMode": "editModes/songEditMode.js"
 };
 
 const TEMPLATE_ELEMS_FP = "../templateElements.html";
 
-const TAB_PLAYPAUSE_FRC = {};
+let CLID = undefined;
 
 
 async function EWInit(injectionTarget) {
@@ -139,13 +140,6 @@ async function Big(request, sender) {
 		api.route = `${EWUtils.STORAGE_API}cache/${EWUtils.STORAGE_SET}`;
 		meth = "set";
 
-	} else if (func === "add-watchtime") {
-		const now = Date.now();
-		request.data[0].data.id = String(now);
-
-		api.route = `${EWUtils.STORAGE_API}stats/watchtime/${now}/${EWUtils.STORAGE_SET}`;
-		meth = "set";
-
 	} else if (func === "sidebar") {
 		let path = `folders/${request.data.data.id}`;
 
@@ -200,6 +194,12 @@ async function Big(request, sender) {
 	
 	} else if (func === "list-edit") {
 		api.route = `${EWUtils.STORAGE_API}customisation/listEdits/${EWUtils.STORAGE_SET}`;
+		meth = "set";
+
+	} else if (func === "add-watchtime") {
+		api.route = `${EWUtils.WT_API}ping`;
+		request.data.clid = CLID;
+		request.data.tabid = sender.tab.id;
 		meth = "set";
 
 	};
@@ -280,12 +280,17 @@ function _createWS(storage) {
 	console.warn("trying to create ws..");
 	ws = new WebSocket(storage.winApi.ws);
 
-	ws.addEventListener("message", (event) => {
+	ws.addEventListener("message", async (event) => {
 		const data = JSON.parse(event.data);
 
 		if (data.func === "playpause") {
+			const storage = (await browser.storage.session.get())?.playpauseFRC;
+			if (!storage) return;
+
+			const frc = storage[playingFromTab];
+
 			browser.tabs.sendMessage(playingFromTab, {
-				functionResponseCorrelation: TAB_PLAYPAUSE_FRC[playingFromTab],
+				functionResponseCorrelation: frc,
 				func: "playpause"
 			});
 		};
@@ -315,10 +320,16 @@ async function RichPresence(request, sender) {
 	if ((!ws) || ws.readyState !== ws.OPEN) _createWS(storage);
 
 	ws.send(JSON.stringify(request.data));
+	console.log("sent RPC update.");
 };
 
 async function DeclarePlayPauseFRC(request, sender) {
-	TAB_PLAYPAUSE_FRC[sender.tab.id] = request.frc;
+	//TAB_PLAYPAUSE_FRC[sender.tab.id] = request.frc;
+
+	const storage = await browser.storage.session.get();
+	(storage.playpauseFRC ??= {})[sender.tab.id] = request.frc;
+
+	await browser.storage.session.set(storage);
 };
 
 async function RefreshRPCWS() {
@@ -334,7 +345,7 @@ async function RefreshRPCWS() {
 
 
 function OnMessage(request, sender, sendResponse) {
-	fconsole.log("received in EW", JSON.stringify(request), sender, sendResponse);
+	if (request.func !== "rpc") fconsole.log("received in EW", JSON.stringify(request), sender, sendResponse);
 	
 	const f = request.func;
 	if (f === "start")                          OnInitTab(request, sender);
@@ -362,6 +373,22 @@ function OnMessage(request, sender, sendResponse) {
 };
 
 
+async function OnCloseTab(tabId, removeInfo) {
+	// if window closing, this event fires individually for every tab which is closed.
+	// FIRES ON BROWSER CLOSE! AGAIN FOR EVERY TAB WHICH GETS CLOSED.
+
+	const storageLocal = await EWUtils.StorageGetLocal();
+
+	EWUtils.StorageSetExternal({
+		route: EWUtils.WT_API + "close",
+		data: {
+			clid: storageLocal.clid,
+			tabid: tabId
+		},
+	});
+}
+
+
 
 
 /* eslint-disable no-restricted-globals */
@@ -381,3 +408,23 @@ let playingFromTab;
 let playingFromTabPaused = true;
 
 browser.runtime.onMessage.addListener(OnMessage);
+browser.tabs.onRemoved.addListener(OnCloseTab);
+
+// INIT DATA:
+EWUtils.StorageGetLocal().then(v => {
+	if (v.clid) {
+		CLID = v.clid;
+		return;
+	};
+
+	EWUtils.StorageGetExternal({
+		route: EWUtils.USER_API + "clients/new"
+
+	}).then(resp => {
+		if (!resp.data?.clid) return;
+
+		v.clid = resp.data.clid;
+		EWUtils.StorageSetLocal(v);
+		CLID = v.clid;
+	});
+});

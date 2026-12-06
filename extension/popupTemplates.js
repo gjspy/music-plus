@@ -74,7 +74,7 @@ export class PopupTemplates {
 			content:  [
 				{
 					class: "c-popup-title",
-					text: "Playlist Importance (Related List)",
+					text: "List Importance (Related List)",
 					icon: "note"
 				},
 				{

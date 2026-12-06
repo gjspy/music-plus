@@ -54,6 +54,8 @@ export function MWInit(moduleScriptsEntries) {
 		//@ts-ignore
 		window.cMusicFixerRunningServices = {};
 
+		if (navigator.userAgent.toLowerCase().includes("mobile")) document.querySelector("ytmusic-nav-bar #guide-button").addEventListener("click", () => document.body.requestFullscreen().then(v => console.log("FULLSCREEN RESP", v)));
+
 		// ADD EVENT FOR C-DROPDOWNS DELETION WHEN USER CLICKS SOMEWHERE OTHER THAN IT.
 		document.documentElement.addEventListener("click", function(e) {
 			const currentDropdown = document.querySelector("body .c-popup-bkg .c-dropdown");

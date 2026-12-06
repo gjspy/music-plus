@@ -122,7 +122,10 @@ function onWinEvent(request, ws) {
 };
 
 async function updateLights() {
-	const tab = (await browser.tabs.query({ url: "*://music.youtube.com/*", windowId: browser.windows.WINDOW_ID_CURRENT}))[0];
+	const query = { url: "*://music.youtube.com/*" };
+	if (browser.windows) query.windowId = browser.windows.WINDOW_ID_CURRENT;
+
+	const tab = (await browser.tabs.query(query))[0];
 
 	if (tab?.id) browser.tabs.sendMessage(tab.id, {
 		functionResponseCorrelation: "update-lights"

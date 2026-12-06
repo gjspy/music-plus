@@ -122,6 +122,8 @@ export class MWUtils {
 		serviceActionPlaylistEditEndpointFromMenuItem: () => [...this.Structures.serviceEndpointFromMenuItem, "playlistEditEndpoint", "actions", 0],
 
 		endpointOnConfirmDialogFromNavigationMenuItem: ["menuNavigationItemRenderer", "navigationEndpoint", "confirmDialogEndpoint", "content", "confirmDialogRenderer", "confirmButton", "buttonRenderer", "command"],
+		menuNavigationEndpointText: ["menuNavigationItemRenderer", "text", "runs", 0, "text"],
+		toggleMenuServiceEndpointDefaultText: ["toggleMenuServiceItemRenderer", "defaultText", "runs", 0, "text"],
 		backingPlaylistIdFromVideoRenderer: ["queueNavigationEndpoint", "queueAddEndpoint", "queueTarget", "backingQueuePlaylistId"],
 
 		sectionListRendererFromSingleColumn: ["contents", "singleColumnBrowseResultsRenderer", "tabs", 0, "tabRenderer", "content", "sectionListRenderer"],
@@ -191,6 +193,8 @@ export class MWUtils {
 		artistDiscography: "MUSIC_PAGE_TYPE_ARTIST_DISCOGRAPHY",
 		libraryMain: "MUSIC_PAGE_TYPE_LIBRARY_CONTENT_LANDING_PAGE",
 		libraryPrivate: "MUSIC_PAGE_TYPE_PRIVATELY_OWNED_CONTENT_LANDING_PAGE",
+
+		trackCredits: "MUSIC_PAGE_TYPE_TRACK_CREDITS",
 
 		isArtist: (v) => v === this.BrowsePageTypes.artist || v === this.BrowsePageTypes.privArtistC,
 		isPublicArtist: (v) => v === this.BrowsePageTypes.artist || v === this.BrowsePageTypes.unknownCreator,
@@ -816,7 +820,7 @@ export class MWUtils {
 
 
 	static GetBrowseIdFromResponseContext(responseContext) {
-		let GFEEDBACK = responseContext.serviceTrackingParams.filter( v => v.service === "GFEEDBACK" )[0];
+		let GFEEDBACK = responseContext?.serviceTrackingParams?.filter( v => v.service === "GFEEDBACK" )[0];
 		if (!GFEEDBACK) return null;
 
 		let browseEntry = GFEEDBACK.params.filter( v => v.key === "browse_id" )[0];
@@ -1137,45 +1141,22 @@ export class MWUtils {
 		};
 	};
 
-	static CreateWriteNoteMenuItemRenderer(videoId) {
+	static CreateEditSongMenuItemRenderer(videoId) {
 		return {
 			"menuServiceItemRenderer": {
 				"text": {
 					"runs": [
 						{
-							"text": "Write note"
+							"text": "Modify Song"
 						}
 					]
 				},
 				"icon": {
-					"cSvg": "note"
+					"iconType": "EDIT"
 				},
 				"serviceEndpoint": {
 					"customEndpoint": {
-						"action": "writeNotePopup",
-						"videoId": videoId
-					}
-				}
-			}
-		};
-	};
-
-	static CreateAddTagMenuItemRenderer(videoId) {
-		return {
-			"menuServiceItemRenderer": {
-				"text": {
-					"runs": [
-						{
-							"text": "Add tag"
-						}
-					]
-				},
-				"icon": {
-					"cSvg": "tag"
-				},
-				"serviceEndpoint": {
-					"customEndpoint": {
-						"action": "addTagPopup",
+						"action": "editSongDropdown",
 						"videoId": videoId
 					}
 				}
@@ -1716,51 +1697,67 @@ export class MWUtils {
 	 * Designed for generic editing.
 	 * Use specific func for replacements.
 	 */
-	static ModifyListItemRendererForAnyPage(lir, albumData, artistData, browsePageType, visibleIndex) {
+	static ModifyListItemRendererForAnyPage(lir, buildingFromAlbum) {
 		if (lir.musicResponsiveListItemRenderer) lir = lir.musicResponsiveListItemRenderer;
 
 		const id = lir.playlistItemData?.videoId;
 		if (!id) return lir;
 
-		lir.menu.menuRenderer.items.push(this.CreateWriteNoteMenuItemRenderer(id));
-		lir.menu.menuRenderer.items.push(this.CreateAddTagMenuItemRenderer(id));
+		const buttons = lir.menu.menuRenderer.items;
+		// SHARES A LOT WITH "_DeleteRemoveFromPlaylistButtonFromPPVR"
 
-		if (browsePageType === "MUSIC_PAGE_TYPE_PLAYLIST") {
+		let i = -1
+		for (const b of structuredClone(buttons)) {
+			i++;
+			if (ext.SafeDeepGet(b, ext.Structures.menuNavigationEndpointText) === "Start mix") {
+				buttons.splice(i, 1);
+				i--;
+				continue;
+			};
 
-			/*if (albumData.thumb) {
-				lir.thumbnail.musicThumbnailRenderer = {
-					"thumbnail": {
-						"thumbnails": [
-							{
-								"url": albumData.thumb,
-								"width": this.IMG_HEIGHT,
-								"height": this.IMG_HEIGHT
-							}
-						]
-					},
-					"thumbnailCrop": "MUSIC_THUMBNAIL_CROP_UNSPECIFIED",
-					"thumbnailScale": "MUSIC_THUMBNAIL_SCALE_ASPECT_FIT"
+			const toggleText = ext.SafeDeepGet(b, ext.Structures.toggleMenuServiceEndpointDefaultText);
+			if (toggleText === "Save to library" || toggleText === "Pin to Listen again") {
+				buttons.splice(i, 1);
+				i--;
+				continue;
+			};
+
+			if (b.menuServiceItemRenderer?.serviceEndpoint?.getReportFormEndpoint) {
+				buttons.splice(i, 1);
+				i--;
+				continue;
+			};
+
+			if (ext.SafeDeepGet(b, ext.Structures.pageTypeFromMenuNavigationItem()) === ext.BrowsePageTypes.trackCredits) {
+				buttons.splice(i, 1);
+				i--;
+				continue;
+			};
+
+			if (b.menuNavigationItemRenderer?.navigationEndpoint?.shareEntityEndpoint) {
+				buttons.splice(i, 1);
+				i--;
+				continue;
+			};
+
+
+			if (!buildingFromAlbum) {
+				let navigateActionOnConfirm = ext.SafeDeepGet(b, ext.Structures.endpointOnConfirmDialogFromNavigationMenuItem);
+				if (navigateActionOnConfirm && navigateActionOnConfirm.musicDeletePrivatelyOwnedEntityCommand) {
+					buttons.splice(i, 1);
+					i--;
+					continue;
 				};
 			};
 
-			lir.flexColumns[2].musicResponsiveListItemFlexColumnRenderer.text.runs[0].text = albumData.title;
-
-			lir.flexColumns[1].musicResponsiveListItemFlexColumnRenderer.text.runs = [{
-				text: artistData.name,
-				navigationEndpoint: this.BuildEndpoint({navType: "browse", id: artistData.id})
-			}];
-
-			// TODO: CHECK THESE WORK WHEN ADDING ARTIST CUSTOMISATIOn
-			// TODO: ADD DEFINING EXPLICIT SONGS
-			// TODO customisationSong FOR SONG NAME ETCs*/
-		} else {
-			lir.index.runs[0].text = String(visibleIndex);
 		};
+
+		buttons.push(this.CreateEditSongMenuItemRenderer(id));
 
 		return lir;
 	};
 
-	
+
 
 
 	static BuildListItemRendererFromDataForAlbumPage(newData, albumData, artistData) {
@@ -2068,7 +2065,7 @@ export class MWUtils {
 		};
 	};
 
-	static EditListItem(vr, newData, buildingFromAlbum, newList) {
+	static EditVideoRenderer(vr, newData, buildingFromAlbum, newList) {
 		const cameFromArtists = (newData.cameFrom?.artists?.length) ? newData.cameFrom.artists.map(v => v?.id) : [];
 		let hasYearText = false;
 

@@ -38,6 +38,12 @@ export class InjectMyPaperItems {
 			item = item.parentElement; // WANT ytmusic-renderer NOT PAPER.
 			if (item.parentElement.matches("a")) return; // ALREADY REPLACED. LEAVE.
 
+			if (data.navigationEndpoint.urlEndpoint) {
+				item.remove(); // BIN "Open in app" BUTTON.
+				return;
+			};
+
+
 			const a = document.createElement("a");
 			ext.AddToClass(a, "c-paper-wrapper");
 			a.setAttribute("is-primary", "true");
@@ -346,7 +352,11 @@ export class InjectMyPaperItems {
 				navType: "browse",
 				id: id
 			}),
-			verifyFunc: navVerifyFunc
+			verifyFunc: navVerifyFunc,
+			runAfter: () => {
+				const nonPersistentGuide = document.querySelector("tp-yt-app-drawer#guide[opened]:not([persistent])");
+				if (nonPersistentGuide) nonPersistentGuide.removeAttribute("opened");
+			}
 		});
 
 		if (!mfId) return;

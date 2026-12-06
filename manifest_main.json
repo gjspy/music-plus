@@ -6,7 +6,7 @@
 	"description": "Provides additional features to the Youtube Music site.",
 
 	"icons": {
-		"96": "icons/musicemoji.png"
+		"160": "icons/musicemoji.png"
 	},
 
 	"content_scripts": [
@@ -49,8 +49,11 @@
 	"browser_specific_settings": {
 		"gecko": {
 			"id": "sitefixer@ultra",
-			"strict_min_version": "42.0",
-			"update_url": "https://gjspy.github.io/music-plus/updates.json"
+			"strict_min_version": "160.0",
+			"update_url": "https://gjspy.github.io/music-plus/updates.json",
+			"data_collection_permissions": {
+				"required": ["websiteContent", "websiteActivity"]
+			}
 		}
 	},
 

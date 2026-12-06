@@ -99,11 +99,15 @@ async function FetchModifyResponse(request, oldResp, xhr) {
 	let clonedResp = (!xhr) ? oldResp.clone() : undefined;
 	let respText = (xhr) ? structuredClone(oldResp.responseText) : (await clonedResp.text());
 
-	let respBody = JSON.parse(respText);
-	let toCacheOriginal = structuredClone(respBody);
+	let respBody, toCacheOriginal;
+
+	try {
+		respBody = JSON.parse(respText);
+		toCacheOriginal = structuredClone(respBody);
+	} catch {};
 
 	let browseId = request.body?.browseId ||
-		ext.GetBrowseIdFromResponseContext(toCacheOriginal.responseContext);
+		ext.GetBrowseIdFromResponseContext(toCacheOriginal?.responseContext);
 
 	let responseIsContinuation = !!(
 		request.body?.continuation ||
@@ -351,13 +355,18 @@ XMLHttpRequest.prototype.send = function(body) { // used for player/next/atr/qoe
 
 	xhr.onreadystatechange = async function() {
 		if (xhr.readyState === 4 && String(xhr.status).startsWith("2")) {
+			let bodyData = {};
+			try {
+				bodyData = JSON.parse(body);
+			} catch {};
+
 			try {
 				await FetchModifyResponse({
 					url: xhr._url,
 					method: xhr._method,
-					body: JSON.parse(body || "{}")
+					body: bodyData
 				}, xhr, true);
-			} catch {};
+			} catch (err) {fconsole.error(err)};
 		};
 
 		if (originalOnReadyStateEvent) originalOnReadyStateEvent.apply(this, arguments);
