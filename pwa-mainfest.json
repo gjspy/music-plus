@@ -3,7 +3,7 @@
 	"short_name": "YT Music",
 	"background_color": "#000000",
 	"display": "minimal-ui",
-	"start_url": "/?source\u003dpwa",
+	"start_url": "/?source=pwa",
 	"icons": [
 		{
 			"src": "https://www.gstatic.com/youtube/media/ytm/images/applauncher/music_icon_48x48.png",
