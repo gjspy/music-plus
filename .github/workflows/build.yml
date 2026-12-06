@@ -44,6 +44,8 @@ jobs:
           }
           EOF
 
+          mv pwa-manifest output
+
           git config --global url."https://${{ secrets.GITHUB_TOKEN }}@github.com/".insteadOf "https://github.com/"
           git config --global user.name = "autobuild"
           git config --global user.email = "github-actions[bot]@users.noreply.github.com"
