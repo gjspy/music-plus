@@ -54,7 +54,19 @@ export function MWInit(moduleScriptsEntries) {
 		//@ts-ignore
 		window.cMusicFixerRunningServices = {};
 
-		if (navigator.userAgent.toLowerCase().includes("mobile")) document.querySelector("ytmusic-nav-bar #guide-button").addEventListener("click", () => document.body.requestFullscreen().then(v => console.log("FULLSCREEN RESP", v)));
+		if (navigator.userAgent.toLowerCase().includes("mobile")) {
+			//document.querySelector("ytmusic-nav-bar #guide-button").addEventListener("click", () => ));
+
+			document.head.querySelector("link[rel=\"manifest\"]").setAttribute("href", "https://gjspy.github.io/music-plus/pwa-manifest.json");
+
+			const div = document.createElement("div");
+			const b = ext.GetSVG("collapse");
+			b.onclick = () => document.body.requestFullscreen().then(v => console.log("FULLSCREEN RESP", v));
+			div.append(b);
+			document.querySelector("ytmusic-nav-bar div.center-content").append(div);
+
+			document.querySelector("a.app-install-link")?.remove();
+		};
 
 		// ADD EVENT FOR C-DROPDOWNS DELETION WHEN USER CLICKS SOMEWHERE OTHER THAN IT.
 		document.documentElement.addEventListener("click", function(e) {

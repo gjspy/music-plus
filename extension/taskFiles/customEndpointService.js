@@ -19,7 +19,7 @@ export class CustomEndpointService {
 		ext.Navigate(ext.BuildEndpoint({
 			navType: "toast",
 			successTextRuns: [{
-				text: "Item removed from " + this.endpoint.seasonName
+				text: "Item removed from " + this.endpoint.name
 			}]
 		}));
 

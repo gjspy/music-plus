@@ -1470,7 +1470,7 @@ export class MWUtils {
 					customEndpointInner: {
 						action: "unlinkSeason",
 						seasonId: seasonId,
-						seasonName: title,
+						name: title,
 						itemId: v.id
 					}
 				})])),
@@ -2093,7 +2093,7 @@ export class MWUtils {
 
 			const bId = run.navigationEndpoint.browseEndpoint.browseId;
 
-			if (ext.BrowsePageTypes.isAnyArtist(browseType) && cameFromArtists.includes(bId)) {
+			if (ext.BrowsePageTypes.isAnyArtist(browseType) && cameFromArtists.includes(bId) && newList.artistData.name) {
 				run.navigationEndpoint.browseEndpoint.browseId = newList.artistData.id;
 				run.text = newList.artistData.name;
 			

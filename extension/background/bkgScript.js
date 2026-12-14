@@ -197,6 +197,8 @@ async function Big(request, sender) {
 		meth = "set";
 
 	} else if (func === "add-watchtime") {
+		console.error("IGNORING STATS UNTIL 2027 - CHECK MULTIPLE LINES LIKE THIS TO REMOVE.");
+		return;
 		api.route = `${EWUtils.WT_API}ping`;
 		request.data.clid = CLID;
 		request.data.tabid = sender.tab.id;
@@ -376,6 +378,8 @@ function OnMessage(request, sender, sendResponse) {
 async function OnCloseTab(tabId, removeInfo) {
 	// if window closing, this event fires individually for every tab which is closed.
 	// FIRES ON BROWSER CLOSE! AGAIN FOR EVERY TAB WHICH GETS CLOSED.
+
+	console.error("IGNORING STATS UNTIL 2027 - CHECK MULTIPLE LINES LIKE THIS TO REMOVE.");
 
 	const storageLocal = await EWUtils.StorageGetLocal();
 

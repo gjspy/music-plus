@@ -92,9 +92,29 @@ export class PopupTemplates {
 					text: "1 = Spring\n2 = Summer\n3 = Autumn\n4 = 'End Of'\nUse letters (eg 1a) to describe 'Early Spring'"
 				},
 				{
+					class: "c-text-input",
+					text: "Custom Title",
+					id: "r-title"
+				},
+				{
 					class: "c-check-input",
 					text: "Is the replay?",
 					id: "replay"
+				},
+				{
+					class: "c-check-input",
+					text: "Is relevant for artist [singular]? (Albums only, leave other fields blank)",
+					id: "artist"
+				},
+				{
+					class: "c-check-input",
+					text: "Use custom title? (leave other fields blank)",
+					id: "use-title"
+				},
+				{
+					class: "c-popup-text-line",
+					text: "",
+					id: "status",
 				}
 			],
 			actions: [
@@ -134,6 +154,11 @@ export class PopupTemplates {
 					id: "season"
 				},
 				{
+					class: "c-text-input",
+					text: "Custom Title",
+					id: "r-title"
+				},
+				{
 					class: "c-popup-text-line",
 					text: "1 = Spring\n2 = Summer\n3 = Autumn\n4 = 'End Of'\nUse letters (eg 1a) to describe 'Early Spring'"
 				},
@@ -141,6 +166,11 @@ export class PopupTemplates {
 					class: "c-text-input",
 					text: "Specific date range (eg 1st Jan - 1st April)",
 					id: "dates"
+				},
+				{
+					class: "c-check-input",
+					text: "Use custom title? (leave other fields above blank)",
+					id: "use-title"
 				},
 				{
 					class: "c-text-input",
