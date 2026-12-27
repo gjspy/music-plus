@@ -119,14 +119,29 @@ export class PlaylistEditMode extends baseEditMode {
 	};
 
 	Archive(state, pageId) {
-		const Confirm = (popup) => {
+		const Confirm = async (popup) => {
+			uploadLabel.textContent = "Loading files...";
 			popup.querySelector("#confirm")?.remove();
+
+			const files = [];
+
+			for (const f of fileUpload.files) {
+				files.push({
+					name: f.name,
+					type: f.type,
+					bytes: Array.from(new Uint8Array(await f.arrayBuffer()))
+				})
+			};
+
+			fileUpload.remove();
+			uploadLabel.textContent = (files.length === 0) ? "" : "Files loaded, uploading to server...";
 
 			ext.DispatchFunctionToEW({
 				func: "storage",
 				storageFunc: "start-archive",
-				id: pageId
-			}).then(v => {
+				id: pageId,
+				files
+			}, false).then(v => {
 				const followupId = v.storage.progress_tracking_id;
 				const textElem = popup.querySelector(".c-popup-text-block-scroll label");
 
@@ -168,7 +183,14 @@ export class PlaylistEditMode extends baseEditMode {
 			});
 		};
 
-		(new popupService("modal", popupTemplates.ArchiveProcess(Confirm, () => this.disableEditMode()))).Load();
+		const popupCls = new popupService("modal", popupTemplates.ArchiveProcess(Confirm, () => this.disableEditMode()));
+		popupCls.Load();
+
+		const fileUpload = popupCls.contents.querySelector("#file-upload input");
+		const uploadLabel = popupCls.contents.querySelector("#file-upload label");
+		fileUpload.addEventListener("change", () => {
+			Confirm(popupCls.contents);
+		});
 	};
 
 

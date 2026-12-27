@@ -2542,3 +2542,7 @@ ytmusic-app[is-mobile-web]:not([guide-collapsed]) ytmusic-player-bar {
 .mweb-thumbnail-image-wrapper img[hidden] {
 	display: block !important;
 }
+
+.c-popup-files-input {
+	color: grey;
+}

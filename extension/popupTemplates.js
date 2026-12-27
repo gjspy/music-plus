@@ -208,6 +208,11 @@ export class PopupTemplates {
 				{
 					class: "c-popup-text-block-scroll",
 					text: "Waiting for server log..."
+				},
+				{
+					class: "c-popup-files-input",
+					text: "Upload files...",
+					id: "file-upload"
 				}
 			],
 			actions: [

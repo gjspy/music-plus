@@ -1485,7 +1485,7 @@ export class MWUtils {
 
 	static AddListItemReplacements(lir, newData, albumData, artistData) {
 		if (lir.musicResponsiveListItemRenderer) lir = lir.musicResponsiveListItemRenderer;
-		const playButton = this.SafeDeepGet(lir, this.Structures.playButtonFromLIRData());
+		const playButton = this.SafeDeepGet(lir, this.Structures.playButtonFromLIRData()) || {};
 
 		const vId = newData.id;
 		const plSetId = newData.newData.albumPlSetVideoId;
@@ -1957,12 +1957,14 @@ export class MWUtils {
 								"serviceEndpoint": {
 									"offlineVideoEndpoint": {
 										"videoId": video.id,
+										offlineability: {offlineabilityRenderer: {offlineable: true}},
 										"onAddCommand": {
 											"getDownloadActionCommand": {
 												"videoId": video.id,
 												"params": "CAI%3D"
 											}
-										}
+										},
+										action: "ACTION_ADD"
 									}
 								}
 							}

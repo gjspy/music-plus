@@ -154,7 +154,7 @@ export class EWUtils {
 		await browser.storage.local.set(toStore);
 	};
 
-	static async StorageSetExternal({route, data, localStorage = undefined, respType = undefined}) {
+	static async StorageSetExternal({route, data, localStorage = undefined, respType = undefined, isFormData = false, extraParams = undefined}) {
 		if (!localStorage) {
 			localStorage = await this.StorageGetLocal();
 		};
@@ -166,17 +166,27 @@ export class EWUtils {
 			throw Error("No credentials");
 		};
 
-		const fullRoute = `${route}?user_id=${username}&token=${token}`;
+		let fullRoute = `${route}?user_id=${username}&token=${token}`;
 
-		const response = await fetch(fullRoute, {
+		
+		if (extraParams) {
+			for (let [k,v] of Object.entries(extraParams)) {
+				fullRoute += `&${k}=${v}`;
+			};
+		};
+
+		const request = {
 			method: "POST",
-			body: JSON.stringify(data),
-			headers: {"Content-Type": "application/json"}
-		});
+			body: (isFormData) ? data :  JSON.stringify(data)
+		};
+
+		if (!isFormData) request.headers = {"Content-Type": "application/json"};
+
+		const response = await fetch(fullRoute, request);
 
 		if (!response.status.toString().startsWith("2")) {
 			fconsole.error(response);
-			throw Error(`External response was ${response.status} for ${route}].`);
+			throw Error(`External response was ${response.status} for ${route}.`);
 		};
 		
 		return {data: (respType === "plain") ? await response.text() : await response.json(), code: response.status};

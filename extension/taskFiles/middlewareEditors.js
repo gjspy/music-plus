@@ -259,12 +259,14 @@ export class SmallPOSTEditors {
 		let overlayButtons = ext.SafeDeepGet(response, ext.Structures.overlayButtonsFromNextResponse);
 		if (!overlayButtons) return response; // changed in place
 
-		let like = ext.GetEndpointByNameFromArray(overlayButtons, "likeButtonRenderer");
-		like.likeStatus = currentData.newData.liked;
-		like.target.videoId = currentVideoWE.videoId;
-		like.serviceEndpoints[0].likeEndpoint.target.videoId = currentVideoWE.videoId;
-		like.serviceEndpoints[1].likeEndpoint.target.videoId = currentVideoWE.videoId;
-		like.serviceEndpoints[2].likeEndpoint.target.videoId = currentVideoWE.videoId;
+		if (currentData) {
+			let like = ext.GetEndpointByNameFromArray(overlayButtons, "likeButtonRenderer");
+			like.likeStatus = currentData.newData.liked;
+			like.target.videoId = currentVideoWE.videoId;
+			like.serviceEndpoints[0].likeEndpoint.target.videoId = currentVideoWE.videoId;
+			like.serviceEndpoints[1].likeEndpoint.target.videoId = currentVideoWE.videoId;
+			like.serviceEndpoints[2].likeEndpoint.target.videoId = currentVideoWE.videoId;
+		}
 
 		console.log("newPlPancontents", playlistPanel.contents);
 
@@ -429,10 +431,13 @@ export class MainPOSTEditors {
 
 		let oldButtons = this._GetDictOfButtonTypesFromOldAlbumPage(response.header.musicDetailHeaderRenderer.menu.menuRenderer);
 
-		delete oldButtons.topLevel.Download.downloadButtonRenderer.trackingParams; // idk if i need this, didnt try wihout..
-		delete oldButtons.topLevel.Download.downloadButtonRenderer.command.clickTrackingParams;
-		delete oldButtons.topLevel.Download.downloadButtonRenderer.command.offlinePlaylistEndpoint.onAddCommand.clickTrackingParams;
-		delete oldButtons.topLevel.Download.downloadButtonRenderer.command.offlinePlaylistEndpoint.offlineability.offlineabilityRenderer.clickTrackingParams;
+		if (oldButtons.topLevel.Download) {
+			delete oldButtons.topLevel.Download.downloadButtonRenderer.trackingParams; // idk if i need this, didnt try wihout..
+			delete oldButtons.topLevel.Download.downloadButtonRenderer.command.clickTrackingParams;
+			delete oldButtons.topLevel.Download.downloadButtonRenderer.command.offlinePlaylistEndpoint.onAddCommand.clickTrackingParams;
+			delete oldButtons.topLevel.Download.downloadButtonRenderer.command.offlinePlaylistEndpoint.offlineability.offlineabilityRenderer.clickTrackingParams;
+		};
+		
 
 		let buttons = [
 			oldButtons.topLevel.Download,
@@ -512,7 +517,19 @@ export class MainPOSTEditors {
 						oldButtons.menu.ARTIST,
 						{
 							menuServiceItemDownloadRenderer: {
-								serviceEndpoint: oldButtons.topLevel.Download.downloadButtonRenderer.command
+								serviceEndpoint: oldButtons.topLevel.Download?.downloadButtonRenderer.command || {
+									"offlinePlaylistEndpoint": {
+										"videoId": id,
+										offlineability: {offlineabilityRenderer: {offlineable: true}},
+										"onAddCommand": {
+											"getDownloadActionCommand": {
+												"playlistId": id,
+												"params": "CAI%3D"
+											}
+										},
+										action: "ACTION_ADD"
+									}
+								}
 							}
 						},
 						oldButtons.menu.DELETE
@@ -583,7 +600,7 @@ export class MainPOSTEditors {
 		for (let listItem of contents.twoColumnBrowseResultsRenderer.secondaryContents.sectionListRenderer.contents[0].musicShelfRenderer.contents) {
 			listItem = listItem.musicResponsiveListItemRenderer;
 
-			listItem.overlay.musicItemThumbnailOverlayRenderer.background.verticalGradient.gradientLayerColors = layerColors;
+			if (listItem.overlay) listItem.overlay.musicItemThumbnailOverlayRenderer.background.verticalGradient.gradientLayerColors = layerColors;
 
 			let i = -1;
 			for (let flexColumn of listItem.flexColumns) {
@@ -598,7 +615,7 @@ export class MainPOSTEditors {
 				};
 			};
 
-			let videoId =  ext.SafeDeepGet(listItem, ext.Structures.watchEndpointFromLIRDataPlayButton()).videoId;
+			let videoId =  ext.SafeDeepGet(listItem, ext.Structures.watchEndpointFromLIRDataPlayButton())?.videoId;
 			if (!videoId) continue;
 
 			let cachedVideo = (data.items.filter( v => v.id === videoId) || [])[0];
@@ -865,6 +882,8 @@ export class MainPOSTEditors {
 				const id = vr?.navigationEndpoint?.watchEndpoint?.videoId;
 				if (!id) continue;
 
+				this._DeleteRemoveFromPlaylistButtonFromPPVR(vr);
+
 				const newData = newDataToId[id];
 
 				if (id === videoIdToSelect) {
@@ -875,9 +894,11 @@ export class MainPOSTEditors {
 				if (!newData) continue;
 
 				ext.EditVideoRenderer(vr, newData, buildingFromAlbum, newList);
+				
 			};
 
-			newItemOrder = queueContents;
+			if (queueContents[queueContents.length-1]?.automixPreviewVideoRenderer) newItemOrder = queueContents.splice(0, queueContents.length-1);
+			else newItemOrder = queueContents;
 		};
 
 		console.log("newContents", newItemOrder);

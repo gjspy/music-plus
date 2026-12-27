@@ -121,8 +121,27 @@ async function Big(request, sender) {
 		api.body = request.data;
 	
 	} else if (func === "start-archive") {
-		api.route = `${EWUtils.ARCHIVE_API}create`;
 		api.extraParams = {id_: request.id};
+
+		if (request.files?.length !== 0) {
+			api.route = `${EWUtils.ARCHIVE_API}create-with-files`;
+			meth = "setWithResp";
+
+			const form = new FormData();
+
+			for (const f of request.files) {
+				const blob = new Blob([Uint8Array.from(f.bytes)], { type: f.type });
+				form.append("files", blob, f.name);
+			};
+
+			request.data = form;
+			api.isFormData = true;
+
+		} else {
+			api.route = `${EWUtils.ARCHIVE_API}create`;
+		};
+		
+		
 	
 	} else if (func === "check-archive") {
 		api.route = `${EWUtils.ARCHIVE_API}progress`;
@@ -254,7 +273,7 @@ async function EWOMAutoLights(request) {
 				brightness,
 				transition: request.transition
 			})
-		});
+		}).then(undefined, () => console.error("SETTING BRIGHTNESS FAILED. You need to open the docs of light service once, to allow self-signed certs for this domain."));
 
 
 	} else if (request.action === "setImg") {
@@ -274,7 +293,7 @@ async function EWOMAutoLights(request) {
 				imgData: request.imgData,
 				imgType: request.imgType
 			});
-		}));
+		}), () => console.error("SETTING BRIGHTNESS FAILED. You need to open the docs of light service once, to allow self-signed certs for this domain."));
 	};
 };
 
