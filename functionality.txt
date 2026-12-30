@@ -14,52 +14,8 @@ sidebar: remove "Home" "Explore" "Library" text, only icons, one row, add Histor
 IGNORE TAB!!!
 custom artist page, choose which elements to put on which pages, custom titles (eps, albums, singles, allow mix n match pages)
 make entire new player page custom!!
+removed made for kids, always allow miniplayer
 
-todo:
-	make popup title a row like any other
-	change folder icon - select playlist menu
-
-	fix when on artist/home page, margins are incorrect
-	    - when page has elems with incorrect page-type: loop thru every elem with attribute and change to correct one.
-	
-	remove (feat...) ? put elswhere, playerapi videldetails doesnt have it..
-	FOLDER ICONS!!!! PLEASE!!
-	
-	artist page: add cust albums, hiding/showing albums
-	volume adjustment for custom songs
-	playerApi.setLoop
-	skip areas (paladin)
-	remove made for kids features, allow adding to playlist, miniplayer
-	
-	custom automix -> 2 modes, "surprise but ban X,Y,Z.." or "select from X,Y,Z"
-	CREATE CUSTOM RADIOS + GENERATE PLAYLIST.
-	customise your profile more
-	
-	ideas from github ytmusic player
-	completely custom dragging (fix dragging last elem of pl, queue, drag multiple items)
-	custom LYRICS (for custom songs, or overwrite normal) (INTERCEPT network request so they insert for us?)
-	
-	dont fade out if is same album based on cache (priv al)
-	add links to subtitles with 3+ artists. (do this in middleware!)
-	utils separate for mw and bkg, also clean namespace in mw.
-	improve popstate event for navigation (sick of clicking back and it opening/closing player page)
-	
-	who believes in angels: hide artist flexcolumn if included in facepile
-	make bookmarks which u can click and it insta plays (have url sarchParams for c extension!!)
-	sleep timer, pause after 1hr, this song,..
-	offline mode, diff sidebar for only downloads??!
-
-	https://github.com/th-ch/youtube-music?tab=readme-ov-file#available-plugins https://github.com/th-ch/youtube-music/tree/master/src/plugins
-	FOR ARTIST "SONGS" LIST, AUTO SORT BY N OF PLAYS, HAVE CHIP RENDERER WITH CUSTOM CONTINUATION WHICH MIDDLEWARE CATCHES AND DOESNT CALL, USE THIS TO SORT BETWEEN ORIGINAL ORDER AND NOT
-
-
-to cache:
-	playlist/album page:
-		playlist metadata
-		songs: metadata, navEndpoint/playEndpoint
-	artist:
-		discography: albums, eps, and singles: metadata so can create own buttons
-	
 
 
 good bkg: https://lh3.googleusercontent.com/gP-rqVOBO3v93xd1fMYuOHc1iTM28UvQijoh8jhT5OcqC0KfZSrEQ4CXJvMc8W-pkJLUSaPWlDpVr0w=w1500-h844-l90-rj

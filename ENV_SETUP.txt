@@ -1,0 +1,26 @@
+install node.js to get npm and npx
+add this to settings.json:
+
+{
+    "eslint.validate": [
+        "javascript", // Enable ESLint for JavaScript files
+        "javascriptreact", // Enable ESLint for React (if applicable)
+        "typescript", // Enable ESLint for TypeScript files (if applicable)
+        "typescriptreact" // Enable ESLint for TypeScript React (if applicable)
+    ],
+    "editor.codeActionsOnSave": {
+        "source.fixAll.eslint": true // Automatically fix ESLint issues on save
+    },
+    "eslint.run": "onType", // Run ESLint as you type
+    "eslint.format.enable": true // Enable ESLint as a formatter
+}
+
+npm install --save @types/firefox-webext-browser
+npm install globals --save-dev
+npx eslint .
+(install eslint vs code extension)
+
+(install disable ts errors extension)
+npm install tsc-silent --save-dev
+
+n3rds-inc.time

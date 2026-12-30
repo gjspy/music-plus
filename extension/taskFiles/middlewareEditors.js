@@ -1,9 +1,7 @@
 export class GETEditors {
 	
 
-	static endpointToTask = {
-		"/api/stats/watchtime": this.WatchtimeStore
-	};
+	
 };
 
 
@@ -146,7 +144,7 @@ export class SmallPOSTEditors {
 		});
 
 		return;
-	}; // TODO
+	};*/
 
 	static async OnPlaylistEdit(request, response) {
 		let currentState = polymerController.store.getState();
@@ -159,23 +157,13 @@ export class SmallPOSTEditors {
 		let listItems = document.querySelectorAll(ext.HELPFUL_SELECTORS.listItemRenderersOfCurrentBrowseResponse);
 		if (!listItems || listItems.length === 0) return;
 
-		let videoIdsToListItem = {};
-		for (let listItem of listItems) {
-			let videoId = ext.SafeDeepGet(listItem, ext.Structures.videoIdFromLIRElem());
-			if (!videoId) continue;
+		const setIdsToRemove = (request.body.actions || []).map(v => v.setVideoId);
+		for (const listitem of listItems) {
+			const setId = ext.GetDataFromYTElem(listitem)?.playlistItemData?.playlistSetVideoId;
 
-			videoIdsToListItem[videoId] = listItem;
+			if (setIdsToRemove.includes(setId)) listitem.remove();
 		};
-
-		for (let action of (request.body.actions || [])) {
-			if (action.action !== "ACTION_REMOVE_VIDEO") continue;
-
-			let listItem = videoIdsToListItem[action.removedVideoId];
-			if (!listItem) continue;
-
-			listItem.remove();
-		};
-	};*/
+	};
 
 
 	static async CacheFromNextItems(request, response, lyricPanel) {
@@ -640,101 +628,6 @@ export class MainPOSTEditors {
 		return response; // changed in-place
 	};
 
-
-	static _EditLongBylineOfPlaylistPanelVideoRenderer(storage, videoRenderer, realAlbum) {
-		let cache = storage.cache;
-
-		let longBylineData = cacheService.GetDataFromSubtitleRuns(videoRenderer.longBylineText);
-
-		let songCacheData = cache[videoRenderer.videoId];
-		let albumId = (longBylineData.album) ? longBylineData.album.id :
-					  (songCacheData) ? songCacheData.album : undefined;
-		let albumCacheData = (albumId) ? cache[albumId] : {};
-
-		let artistId = (longBylineData.artists) ? longBylineData.artists[0].id :
-					   (songCacheData) ? songCacheData.artists[0] : undefined;
-		let artistCacheData = (artistId) ? cache[artistId] : {};
-
-		if (albumCacheData && albumCacheData.year && !longBylineData.yearStr) {
-			videoRenderer.longBylineText.runs.push(
-				{ text: ext.YT_DOT },
-				{ text: String(albumCacheData.year)}
-			);
-		};
-
-		let albumMetadata = storage.customisation.metadata[realAlbum.id] || {};
-
-		let newRuns = [];
-
-		for (let run of videoRenderer.longBylineText.runs) {
-			newRuns.push(run);
-
-			if (!run.navigationEndpoint) continue;
-
-			let type = ext.SafeDeepGet(run.navigationEndpoint, ext.Structures.pageTypeFromNavigationEndpoint);
-			let id;
-			if (!type) continue;
-
-			if (!type || type === "MUSIC_PAGE_TYPE_UNKNOWN") {
-				id = ext.SafeDeepGet(run.navigationEndpoint, ext.Structures.browseIdFromNavigationEndpoint);
-				if (!id) continue;
-
-				type = ext.GetBrowsePageTypeFromBrowseId(id, false, true);
-			};
-
-			let counterpartData;
-
-			if (type === "MUSIC_PAGE_TYPE_ALBUM" && realAlbum.id) {
-				if (albumMetadata.title) run.text = albumMetadata.title;
-
-				run.navigationEndpoint = ext.BuildEndpoint({
-					navType: "browse",
-					id: realAlbum.id
-				});
-			};
-
-			if (type === "C_PAGE_TYPE_PRIVATE_ARTIST") {
-				counterpartData = ext.GetCounterpartFromData(cache, artistCacheData);
-
-				if (videoRenderer.shortBylineText) {
-					videoRenderer.shortBylineText.runs[0] = {
-						text: (counterpartData) ? counterpartData.name : run.text
-					};
-				};
-
-				if (!counterpartData) continue;
-				let counterpartCustomisation = storage.customisation.metadata[counterpartData.id] || {};
-
-				run.text = counterpartCustomisation.name || counterpartData.name;
-				run.navigationEndpoint = ext.BuildEndpoint({
-					navType: "browse",
-					id: counterpartData.id
-				});
-
-				type = "MUSIC_PAGE_TYPE_ARTIST";
-			};
-
-			if (type === "MUSIC_PAGE_TYPE_ARTIST") {
-				if (!id) id = ext.SafeDeepGet(run.navigationEndpoint, ext.Structures.browseIdFromNavigationEndpoint);
-				if (!id) continue;
-
-				let artistCustomisation = storage.customisation.metadata[id] || {};
-
-				if (artistCustomisation.title) {
-					run.text = artistCustomisation.title;
-
-					if (videoRenderer.shortBylineText) {
-						videoRenderer.shortBylineText.runs[0] = {
-							text: artistCustomisation.title
-						};
-					};
-				};
-			};
-		};
-
-		videoRenderer.longBylineText.runs = newRuns;
-		return songCacheData;
-	};
 
 	static _DeleteRemoveFromPlaylistButtonFromPPVR(videoRenderer) {
 		let buttons = ext.SafeDeepGet(videoRenderer, ext.Structures.menuItems);
@@ -1267,6 +1160,8 @@ export class MainPOSTEditors {
 				const artistData = newList.multiArtistData[newData.cameFrom.artists[0]]; // TODO: multiple, and split them by &
 				if (artistData?.privateCounterpart) lir.flexColumns[1].musicResponsiveListItemFlexColumnRenderer.text.runs[0].navigationEndpoint.browseEndpoint.browseId = artistData.privateCounterpart;
 			};
+
+			if (newData?.cameFrom?.name) lir.flexColumns[2].musicResponsiveListItemFlexColumnRenderer.text.runs[0].text = newData.cameFrom.name;
 
 			ext.ModifyListItemRendererForAnyPage(lir, false);
 

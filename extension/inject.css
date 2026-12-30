@@ -1948,7 +1948,7 @@ ytmusic-responsive-list-item-renderer[stack-flex-columns] .left-items yt-formatt
 }
 
 ytmusic-browse-response[c-editing] ytmusic-responsive-list-item-renderer[stack-flex-columns]:hover .left-items yt-formatted-string.index {
-	visibility: visible;
+	visibility: visible !important;
 }
 
 ytmusic-browse-response[c-editing] ytmusic-responsive-list-item-renderer[stack-flex-columns]:hover ytmusic-item-thumbnail-overlay-renderer {
@@ -1967,8 +1967,12 @@ ytmusic-browse-response[c-editing] ytmusic-responsive-list-item-renderer[stack-f
 }
 
 ytmusic-browse-response[c-editing] ytmusic-responsive-list-item-renderer[stack-flex-columns]:hover .fixed-columns yt-checkbox-renderer.fixed-column {
-	opacity: 0;
+	display: none;
 	pointer-events: none;
+}
+
+ytmusic-browse-response[c-editing] ytmusic-responsive-list-item-renderer[stack-flex-columns] .fixed-columns yt-formatted-string.fixed-column {
+	flex-shrink: 0;
 }
 
 ytmusic-browse-response[c-editing] ytmusic-responsive-list-item-renderer[stack-flex-columns]:hover ytmusic-menu-renderer.menu {
@@ -1979,12 +1983,12 @@ ytmusic-browse-response[c-editing] ytmusic-responsive-list-item-renderer[stack-f
 }
 
 ytmusic-responsive-list-item-renderer .c-edit-btn {
-	height: 45%;
+	height: 4em;
 	aspect-ratio: 1/1;
-	position: absolute;
-	right: 10px;
 	fill: var(--high-bright-white);
 	cursor: pointer;
+	flex-shrink: 0;
+	margin-left: 1em;
 }
 
 ytmusic-browse-response[c-editing] ytmusic-responsive-list-item-renderer[c-hidden] {
@@ -2545,4 +2549,87 @@ ytmusic-app[is-mobile-web]:not([guide-collapsed]) ytmusic-player-bar {
 
 .c-popup-files-input {
 	color: grey;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/* latin */
+@font-face {
+  font-family: 'YouTube Marquee Bold';
+  font-style: normal;
+  font-weight: 650;
+  font-stretch: 0%;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/youtubemarquee/v6/4C_uLib5EqLYrvNwmhJbK1iC8opN7itBEFVS6gWY.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'YouTube Marquee';
+  font-style: normal;
+  font-weight: 400;
+  font-stretch: 0%;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/youtubemarquee/v6/4C_uLib5EqLYrvNwmhJbK1iC8opN7itBEFVS6gWY.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* latin */
+@font-face {
+  font-family: 'Roboto 2';
+  font-style: normal;
+  font-weight: 900;
+  font-stretch: 300%;
+  src: url(https://fonts.gstatic.com/s/roboto/v51/KFO7CnqEu92Fr1ME7kSn66aGLdTylUAMa3yUBA.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+.content-info-wrapper.ytmusic-player-bar .title.ytmusic-player-bar {
+  font-family: 'Youtube Marquee Bold', Roboto, sans-serif;
+  font-size: var(--ytmusic-display-2-font-size);
+}
+
+.content-info-wrapper.ytmusic-player-bar .byline.ytmusic-player-bar {
+  font-family: Roboto, sans-serif;
+  font-weight: 200 !important;
+}
+
+.tp-yt-paper-tab[style-target="tab-content"] {
+  font-family: 'Roboto 2';
+  letter-spacing: 10%;
+}
+
+tp-yt-paper-tab.iron-selected {
+  background: #ffffff2b;
+  border-radius: 5px 5px 0 0
+}
+
+.selection-bar.tp-yt-paper-tabs {
+  z-index: 1000;
+}
+
+.title.ytmusic-responsive-header-renderer {
+  font-family: 'Youtube Marquee Bold', Roboto, sans-serif;
+  font-size: var(--ytmusic-display-1-font-size) !important;
+}
+.subtitle-wrapper.ytmusic-responsive-header-renderer {
+  margin-top: 0px;
+}
+
+ytmusic-responsive-header-renderer .strapline-text.ytmusic-responsive-header-renderer {
+  font-family: 'Youtube Marquee', Roboto, sans-serif !important;
 }

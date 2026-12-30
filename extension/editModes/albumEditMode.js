@@ -256,11 +256,6 @@ export class AlbumEditMode extends baseEditMode {
 			onclick: this.Archive
 		},
 		{
-			type: "explicit",
-			icon: "MUSIC_EXPLICIT_BADGE",
-			text: "Define Explicit Songs"
-		},
-		{
 			type: "insert",
 			icon: "add",
 			text: "Insert Extra Songs",

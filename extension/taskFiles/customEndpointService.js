@@ -35,12 +35,14 @@ export class CustomEndpointService {
 			case "unlinkSeason":
 				this.UnlinkSeason();
 				break;
+
 			case "editSongDropdown":
 				(new popupService("dropdown", {
 					buttons: (new songEditMode()).buttons,
 					originalClickEvent: this.originalClickEvent,
 					scope: this
 				})).Load();
+				break;
 		};
 	};
 

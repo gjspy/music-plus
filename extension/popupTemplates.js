@@ -400,7 +400,6 @@ export class PopupTemplates {
 	};
 
 	static LinkOtherAlbum(OnSubmit, OnClose) {
-
 		return {
 			content:  [
 				{
@@ -425,6 +424,44 @@ export class PopupTemplates {
 				{
 					icon: null,
 					text: "Apply",
+					style: "light",
+					action: {f: OnSubmit, e: "click"}
+				}
+			]
+		};
+	};
+
+
+
+
+
+
+
+
+	static ConfirmRemoveFromPlaylist(OnSubmit, OnClose, name) {
+		return {
+			content:  [
+				{
+					class: "c-popup-title",
+					text: "Remove from playlist?",
+					icon: "delete"
+				},
+				{
+					class: "c-popup-text-line",
+					text: `Are you sure you want to remove "${name} from this playlist?`
+				}
+			],
+			actions: [
+				{
+					icon: null,
+					text: "Cancel",
+					style: "text-only",
+					defaultAction: "close",
+					action: {f: OnClose, e: "click"}
+				},
+				{
+					icon: null,
+					text: "Confirm",
 					style: "light",
 					action: {f: OnSubmit, e: "click"}
 				}

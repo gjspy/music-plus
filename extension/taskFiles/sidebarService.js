@@ -86,7 +86,7 @@ export class InjectMyPaperItems {
 		this.ytLoadedPlaylists = {};
 
 		document.querySelectorAll("ytmusic-guide-section-renderer tp-yt-paper-item").forEach((paper) => {
-			const data = ext.SafeDeepGet(paper, ext.Structures.dataFromElemDH) || {};
+			const data = ext.GetDataFromYTElem(paper);
 
 			if (data.isPrimary) _EditSystemItem(paper, data);
 			else {

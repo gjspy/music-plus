@@ -77,11 +77,7 @@ export class MWUtils {
 
 	
 	static Structures = {
-		dataFromElemDH: ["__dataHost", "__data", "data"],
-		dataFromElem: ["controllerProxy", "__data", "data"],
-		cDataFromElem: () => [...this.Structures.dataFromElem, "cData"],
 		videoIdFromLIRData: ["playlistItemData", "videoId"],
-		videoIdFromLIRElem: () => [...this.Structures.dataFromElem, ...this.Structures.videoIdFromLIRData],
 		cIsDeletedFromLIRData: ["cData", "changedByDeletion", "isDeleted"],
 		userAccountInfoFromPC: ["accountService", "cachedGetAccountMenuRequestPromise", "result_", "actions", 0, "openPopupAction", "popup", "multiPageMenuRenderer", "header", "activeAccountHeaderRenderer"],
 		lengthStrFromLIRData: ["fixedColumns", 0, "musicResponsiveListItemFixedColumnRenderer", "text", "runs", 0, "text"],
@@ -179,6 +175,10 @@ export class MWUtils {
 		isSubscribedFromArtistHeaderRenderer: ["subscriptionButton", "subscribeButtonRenderer", "subscribed"],
 
 	};
+
+	static GetDataFromYTElem(elem) {
+		return (elem.controllerProxy || elem.__dataHost || elem.polymerController).__data?.data;
+	}
 
 	static BrowsePageTypes = {
 		unknown: "MUSIC_PAGE_TYPE_UNKNOWN",
@@ -781,9 +781,9 @@ export class MWUtils {
 			listItem.querySelectorAll(".secondary-flex-columns yt-formatted-string").forEach(this.HideElem);
 
 			const newText = document.createElement("a");
-			const data = this.SafeDeepGet(listItem, this.Structures.cDataFromElem());
+			const data = this.GetDataFromYTElem(listItem)?.cData;
 
-			newText.textContent = (svgName === "note") ? data.customNote :
+			newText.textContent = (svgName === "note") ? data?.customNote :
 				(svgName === "tag") ? thisData.text :
 				undefined;
 			
@@ -799,7 +799,7 @@ export class MWUtils {
 
 	static AddTitleIconsToListItems(listItems) {
 		listItems.forEach(item => {
-			const data = this.SafeDeepGet(item, this.Structures.cDataFromElem());
+			const data = this.GetDataFromYTElem(item)?.cData;
 			if (!data) return;
 
 			if (data.thisData.note && !item.querySelector(".c-lir-title-note")) {
@@ -935,12 +935,6 @@ export class MWUtils {
 		};
 
 		return linked;
-	};
-
-	static GetCounterpartFromData(cache, data) {
-		if (!data || (data.privateCounterparts || []).length === 0) return;
-
-		return (cache || {})[data.privateCounterparts[0]];
 	};
 
 	static AddDotsToSubtitle = (data) => data.map(v => (v.text === " & " || v.text === ", ") ? [v] : [{text: ext.YT_DOT}, v]).flat(1).splice(1);
