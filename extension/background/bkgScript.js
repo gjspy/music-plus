@@ -216,8 +216,6 @@ async function Big(request, sender) {
 		meth = "set";
 
 	} else if (func === "add-watchtime") {
-		console.error("IGNORING STATS UNTIL 2027 - CHECK MULTIPLE LINES LIKE THIS TO REMOVE.");
-		return;
 		api.route = `${EWUtils.WT_API}ping`;
 		request.data.clid = CLID;
 		request.data.tabid = sender.tab.id;
@@ -376,29 +374,12 @@ function OnMessage(request, sender, sendResponse) {
 	else if (f === "rpc")						RichPresence(request, sender);
 	else if (f === "declare-playpause-frc")		DeclarePlayPauseFRC(request, sender);
 	else if (f === "rpc-ws-refresh")			RefreshRPCWS();
-	/*else if (f === "save-account-info")         EWOMSaveAccountInfo(request);
-	else if (f === "playlist-create")			EWOMOnNewPlaylist(request, sender);
-	else if (f === "playlist-delete")			EWOMOnDeletePlaylist(request, sender);
-	else if (f === "defineLink")				EWOMDefineLink(request, sender);
-	else if (f === "removeLink")				EWOMRemoveLink(request, sender);
-	else if (f === "setPrimaryAlbum")			EWOMSetPrimaryAlbum(request, sender);
-	else if (f === "setDeletion")				EWOMHideSongFromAlbum(request, sender);
-	else if (f === "setSkip")					EWOMHideSongFromAlbum(request, sender);
-	else if (f === "edit-metadata")				EWOMEditMetadata(request, sender);
-	else if (f === "insert-song")				EWOMInsertSongToAlbum(request);
-	else if (f === "remove-inserted-song")		EWOMRemoveInsertedSong(request);
-	else if (f === "add-note")					EWOMAddNote(request);
-	else if (f === "add-video-to-tag")			EWOMAddVideoToTag(request);
-	else if (f === "remove-video-from-tag")		EWOMRemoveVideoFromTag(request);
-	else if (f === "create-tag")				EWOMCreateTag(request);*/
 };
 
 
 async function OnCloseTab(tabId, removeInfo) {
 	// if window closing, this event fires individually for every tab which is closed.
 	// FIRES ON BROWSER CLOSE! AGAIN FOR EVERY TAB WHICH GETS CLOSED.
-
-	console.error("IGNORING STATS UNTIL 2027 - CHECK MULTIPLE LINES LIKE THIS TO REMOVE.");
 
 	const storageLocal = await EWUtils.StorageGetLocal();
 

@@ -4,7 +4,7 @@
     "tsc-silent": "^1.2.2"
   },
   "dependencies": {
-    "@types/firefox-webext-browser": "^143.0.0",
+    "@types/firefox-webext-browser": "^143.0.1",
     "eslint": "^10.2.0"
   },
   "scripts": {

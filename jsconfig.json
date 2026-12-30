@@ -4,12 +4,11 @@
 	},
 	"compilerOptions": {
 		"checkJs": true,
-		"alwaysStrict": true,
 		"target": "es2022",
 		"module": "nodenext",
 		"moduleResolution": "nodenext",
 		"lib": ["DOM", "DOM.Iterable", "es2022"],
-		"types": ["firefox-webext-browser"],
+		"types": ["firefox-webext-browser"]
 	},
 	"include": ["**/*.d.ts", "**/*.js"]
 }
