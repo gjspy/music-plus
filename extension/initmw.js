@@ -107,18 +107,19 @@ export function MWInit(moduleScriptsEntries) {
 
 		// START EXTENSION FEATURES
 		try {
-			const sidebar = new window.sidebarService();
-			sidebar.init();
-
-			window.cMusicFixerRunningServices.sidebarService = sidebar;
-		} catch (err) { fconsole.error("failed to load sidebarService because", err); };
-
-		try {
 			const edit = new window.sidebarEditService();
 			edit.init();
 
 			window.cMusicFixerRunningServices.sidebarEditService = edit;
 		} catch (err) { fconsole.error("failed to load sidebarEditService because", err); };
+
+
+		try {
+			const sidebar = new window.sidebarService();
+			sidebar.init();
+
+			window.cMusicFixerRunningServices.sidebarService = sidebar;
+		} catch (err) { fconsole.error("failed to load sidebarService because", err); };		
 
 		try {
 			const events = new window.eventDriven();

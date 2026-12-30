@@ -48,13 +48,11 @@ automatically label as "single" if len == 1 and title == album title
 
 ** DO NOT DELETE CACHE - NEED TO SEE NAMES / IDS / DATA OF DELETED VIDEOS FOR WATCHTIME.
 
-delete dead code & clean up repo
+delete dead code
 check todos placed EVERYWHEREE (inc server)
-better versioning - instead of github action, could have pi do it
 
 =============
 can easily edit utils.GetSVG() to look in youtube's SVG store. so we could auto-update to their icons when they change them!
-do something to default yt "New platlist" button, beore sidebarEditfeatures appear. make it flex: 50% and let it be big until we change it and put max_width: (dpo we rlly need that?)
 
 search for videoId across all playlists
 

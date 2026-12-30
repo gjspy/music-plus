@@ -393,7 +393,7 @@ export class SidebarEditFeatures {
 
 
 	OpenEditModeOnClick() {
-		ext.HideElem(this.ytNewPlBtn);
+		ext.HideElem(this.buttons.new);
 		ext.HideElem(this.buttons.edit);
 
 		ext.UnhideElem(this.buttons.finish);
@@ -421,7 +421,7 @@ export class SidebarEditFeatures {
 	};
 
 	CloseEditModeOnClick() {
-		ext.UnhideElem(this.ytNewPlBtn);
+		ext.UnhideElem(this.buttons.new);
 		ext.UnhideElem(this.buttons.edit);
 
 		ext.HideElem(this.buttons.finish);
@@ -456,7 +456,8 @@ export class SidebarEditFeatures {
 	};
 
 
-	InitAllEditButtons() {
+	InitAllEditButtons(newPlNavEndp) {
+		ext.NavigateOnClick({elem: this.buttons.new, navEndpOuter: newPlNavEndp});
 		this.buttons.edit.addEventListener("click", () => this.OpenEditModeOnClick());
 		this.buttons.finish.addEventListener("click", () => this.CloseEditModeOnClick());
 		this.buttons.folder.addEventListener("click", () => this.CreateFolderOnClick());
@@ -494,16 +495,18 @@ export class SidebarEditFeatures {
 
 	async init() {
 		this.ytButtonsCont = (await ext.WaitForBySelector(ext.HELPFUL_SELECTORS.sidebarYTButtonsCont, undefined, false))[0];
-		this.ytNewPlBtn = (await ext.WaitForBySelector("yt-button-renderer", this.ytButtonsCont, false))[0];
+		const ytNewPlBtn = (await ext.WaitForBySelector("yt-button-renderer", this.ytButtonsCont, false))[0];
 
 		this.guideCont = document.querySelector("ytmusic-guide-renderer");
 
 		// RENAME YT BUTTON FROM "New Playlist" TO "New"
-		(await ext.WaitForBySelector(".ytAttributedStringHost", this.ytNewPlBtn, false))[0].textContent = "New"; 
+		const navEndp = structuredClone(ext.GetDataFromYTElem(ytNewPlBtn)?.navigationEndpoint);
+		ytNewPlBtn.remove();
 
 		this.ClearEditButtons(); // DELETE OLD, INCASE MODULE RELOADED.
-		this.InitAllEditButtons(); // CREATE NEW
+		this.InitAllEditButtons(navEndp); // CREATE NEW
 
+		ext.UnhideElem(this.buttons.new);
 		ext.UnhideElem(this.buttons.edit);
 		this.GenerateSVGs();
 	};
@@ -514,6 +517,7 @@ export class SidebarEditFeatures {
 	constructor() {
 		this.svgs = {};
 		this.buttons = {
+			new: ext.CreateButtonElem("add", "New", "dark"),
 			edit: ext.CreateButtonElem("pencil", "Edit", "dark"),
 			finish: ext.CreateButtonElem("check", "Finish", "dark"),
 			folder: ext.CreateButtonElem("folder", "Create", "dark"),
