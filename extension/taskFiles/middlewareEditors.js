@@ -1,7 +1,7 @@
 export class GETEditors {
 	
 
-	
+	static endpointToTask = {};
 };
 
 

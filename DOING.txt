@@ -1,4 +1,4 @@
-** ADD THINGS TO functionality / MADE A README PLEASE!! **
+** ADD THINGS TO functionality / MAKE A README PLEASE!! **
 
 TODO:
 improve popstate event for navigation (sick of clicking back and it opening/closing player page)
